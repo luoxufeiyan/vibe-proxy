@@ -7,10 +7,9 @@
 **Route your Mistral API usage to the $150/mo Vibe & Studio quota — with a 0.4 MB local proxy.**
 
 [![release](https://img.shields.io/github/v/release/pinion05/vibe-proxy?style=flat-square&color=FF7000)](https://github.com/pinion05/vibe-proxy/releases)
+[![downloads](assets/downloads.svg)](https://github.com/pinion05/vibe-proxy/releases)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](LICENSE)
-[![made with](https://img.shields.io/badge/built_with-std%20%C2%B7%20rustls%20%C2%B7%20serde__json-orange?style=flat-square)](Cargo.toml)
 [![memory](https://img.shields.io/badge/idle_memory-0.4_MB-2EA043?style=flat-square)](#built-tiny-on-purpose)
-[![verified](https://img.shields.io/badge/behavior_check-299%2F299_cases-8957E5?style=flat-square)](#does-it-work)
 
 [Quickstart](#quickstart) · [Commands](#commands) · [Routes](#routes) · [Providers](docs/providers.md) · [Caveats](#caveats) · [한국어](docs/README.ko.md)
 

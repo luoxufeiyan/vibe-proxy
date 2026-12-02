@@ -28,16 +28,7 @@ A Mistral plan with Vibe (Pro / Education / Team) comes with **two separate mont
 
 Point your own tools — OpenCode, agents, scripts — at `api.mistral.ai` and every token chews through the small $15 bucket. The official Vibe CLI gets the $150 bucket by sending `metadata.call_source = "vibe_code"` on its chat completions. **vibe-proxy adds that field for you, transparently, to every request that passes through it.**
 
-```
-             ┌─────────────────────────────────────────────┐
- your app ─▶│ vibe-proxy (127.0.0.1:8788)                 │──▶ api.mistral.ai
-             │  • chat/completions POST:                  │
-             │      injects metadata.call_source=          │
-             │      "vibe_code"   →  bills the $150 quota  │
-             │  • everything else: passed through,         │
-             │    streamed (SSE included)                   │
-             └─────────────────────────────────────────────┘
-```
+![your app → vibe-proxy (127.0.0.1:8788) → api.mistral.ai](docs/flow.png)
 
 ## Quickstart
 

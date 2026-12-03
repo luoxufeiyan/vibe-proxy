@@ -72,6 +72,31 @@ claude
 
 **Any supported agent, no config editing** — `vibe-proxy provider` detects Claude Code, Codex, OpenCode, pi, Goose, Hermes, OpenClaw and DSH, shows the Mistral models with the reasoning levels each one accepts, and writes the agent's config for you (previous file kept as `.bak-vibe-proxy-<timestamp>`) → [docs/providers.md](docs/providers.md)
 
+## Docker
+
+A `Dockerfile` and a `docker-compose.yml` package the proxy for container hosts. The image copies the
+**prebuilt release binary** — there is no Rust toolchain and no compile step, so a build takes seconds.
+
+```bash
+docker compose up -d --build                          # listens on 0.0.0.0:8788
+docker compose exec -it vibe-proxy vibe-proxy login    # optional: store the key in /data/key
+```
+
+The version is read from `Cargo.toml`; override it with `--build-arg VERSION=x.y.z`. Both `x86_64` and
+`aarch64` are supported (the matching release asset is picked from `uname -m`). The container runs as
+non-root uid `10001`.
+
+The base image is Debian 13 (`trixie`) rather than Alpine: the linux release assets are glibc-linked
+(they need `GLIBC_2.39`), and under musl/`gcompat` the binary fails to relocate
+(`gnu_get_libc_version: symbol not found`).
+
+State (`key`, `models.json`) lives in `./data`, mounted at `/data`. Point clients at
+`http://<host>:8788/v1` (or `/claude`, `/openai/v1`, `/codex/v1`). Without a stored key the
+proxy still works — it only forwards the client's own `Authorization` header.
+
+> The proxy spends your Vibe quota. Keep the port on a trusted network; if you publish it,
+> put authentication in front of it.
+
 ## Commands
 
 | Command | What it does |

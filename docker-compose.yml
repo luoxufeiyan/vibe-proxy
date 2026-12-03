@@ -1,0 +1,21 @@
+services:
+  vibe-proxy:
+    build: .
+    image: vibe-proxy:local
+    restart: unless-stopped
+    ports:
+      - "8788:8788"
+    environment:
+      TZ: Asia/Shanghai
+      VIBE_PROXY_HOST: 0.0.0.0
+      PORT: "8788"
+      # Optional: store a key so clients may omit the Authorization header.
+      # Clients that send their own Authorization header are passed through as-is.
+      VIBE_PROXY_KEY_FILE: /data/key
+    volumes:
+      - ./data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

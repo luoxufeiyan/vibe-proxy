@@ -1,21 +1,35 @@
 # syntax=docker/dockerfile:1
-# vibe-proxy container image — build from source (no async runtime, std sockets + rustls).
-FROM rust:1-slim-bookworm AS build
-WORKDIR /src
-COPY Cargo.toml Cargo.lock ./
-COPY src ./src
-RUN cargo build --release --locked --bin vibe-proxy
-
-FROM debian:bookworm-slim
+# Prebuilt release binary — no Rust toolchain, no compile step.
+#
+# The upstream linux assets are built on ubuntu-latest and dynamically linked
+# against glibc (they require GLIBC_2.39), so they CANNOT run on Alpine/musl:
+# gcompat fails with "Error relocating: gnu_get_libc_version: symbol not found".
+# The base therefore has to be glibc >= 2.39 — Debian 13 (trixie) or Ubuntu 24.04.
+FROM debian:trixie-slim AS fetch
+ARG VERSION=0.2.1
+ARG TARGETARCH=amd64
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && case "$TARGETARCH" in \
+      amd64) ASSET=vibe-proxy-x86_64-linux ;; \
+      arm64) ASSET=vibe-proxy-aarch64-linux ;; \
+      *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSL -o /vibe-proxy \
+      "https://github.com/pinion05/vibe-proxy/releases/download/v${VERSION}/${ASSET}" \
+ && chmod 0755 /vibe-proxy \
+ && /vibe-proxy --version
+
+FROM debian:trixie-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates libgcc-s1 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --home-dir /data --shell /usr/sbin/nologin vibe \
  && mkdir -p /data && chown 10001:10001 /data
 
-COPY --from=build /src/target/release/vibe-proxy /usr/local/bin/vibe-proxy
+COPY --from=fetch /vibe-proxy /usr/local/bin/vibe-proxy
 
-# Config/key/models cache live under $HOME/.config/vibe-proxy; mount /data to persist them.
 ENV HOME=/data \
     VIBE_PROXY_HOST=0.0.0.0 \
     PORT=8788

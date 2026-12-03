@@ -81,6 +81,11 @@ docker compose up -d --build                          # listens on 0.0.0.0:8788
 docker compose exec -it vibe-proxy vibe-proxy login    # optional: store the key in /data/key
 ```
 
+The image copies the **prebuilt release binary** — no Rust toolchain, no compile step (build takes
+seconds). The linux release assets are glibc-linked (they need `GLIBC_2.39`), so the base image is
+Debian 13 (`trixie`) rather than Alpine: under musl/`gcompat` the binary fails to relocate
+(`gnu_get_libc_version: symbol not found`). Override the binary with `--build-arg VERSION=x.y.z`.
+
 State (`key`, `models.json`) lives in `./data`, mounted at `/data`. Point clients at
 `http://<host>:8788/v1` (or `/claude`, `/openai/v1`, `/codex/v1`). Without a stored key the
 proxy still works — it only forwards the client's own `Authorization` header.

@@ -7,14 +7,16 @@
 # The base therefore has to be glibc >= 2.39 — Debian 13 (trixie) or Ubuntu 24.04.
 FROM debian:trixie-slim AS fetch
 ARG VERSION=0.2.1
-ARG TARGETARCH=amd64
+# Detect the build platform with uname instead of relying on TARGETARCH, which is
+# only set by BuildKit — this keeps the same Dockerfile correct under the legacy
+# builder too (arm64 hosts like an Oracle Ampere instance included).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* \
- && case "$TARGETARCH" in \
-      amd64) ASSET=vibe-proxy-x86_64-linux ;; \
-      arm64) ASSET=vibe-proxy-aarch64-linux ;; \
-      *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+ && case "$(uname -m)" in \
+      x86_64|amd64) ASSET=vibe-proxy-x86_64-linux ;; \
+      aarch64|arm64) ASSET=vibe-proxy-aarch64-linux ;; \
+      *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;; \
     esac \
  && curl -fsSL -o /vibe-proxy \
       "https://github.com/pinion05/vibe-proxy/releases/download/v${VERSION}/${ASSET}" \
